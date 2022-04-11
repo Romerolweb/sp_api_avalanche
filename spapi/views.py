@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.http import HttpResponse
-
+#todo import and use python-amazon-sp-api
 
 
 import requests
