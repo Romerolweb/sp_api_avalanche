@@ -46,6 +46,7 @@ This project is a Django application designed to act as a microservice for inter
 
     **IMPORTANT SECURITY NOTE:**
     It is strongly recommended **NOT** to hardcode your actual credentials directly into `settings.py`, especially if this code is version controlled.
+    The application includes basic rate limiting (default: 100 requests/day for anonymous users) and input validation for query parameters.
     Instead, use environment variables or a local, unversioned file (like the provided `credentials.init.yml` which is gitignored, though you'd need to adapt `settings.py` to read from it if you choose that pattern over environment variables).
 
     Example using environment variables (preferred method):
@@ -72,6 +73,14 @@ python manage.py runserver
 ```
 The service will typically be available at `http://127.0.0.1:8000/`.
 
+## API Documentation (OpenAPI/Swagger)
+
+This project uses `drf-spectacular` to generate OpenAPI 3 schema and provides Swagger UI and ReDoc interfaces for exploring the API. Once the development server is running, you can access them at:
+
+-   **Swagger UI:** `http://127.0.0.1:8000/api/schema/swagger-ui/`
+-   **ReDoc:** `http://127.0.0.1:8000/api/schema/redoc/`
+-   **Schema Download:** `http://127.0.0.1:8000/api/schema/` (YAML/JSON format)
+
 ## Available API Endpoints
 
 ### Get Orders
@@ -86,7 +95,7 @@ The service will typically be available at `http://127.0.0.1:8000/`.
     GET http://127.0.0.1:8000/orders/?created_after=2024-01-01T00:00:00Z
     ```
 -   **Success Response (200 OK):**
-    A JSON object containing the orders payload from SP-API, which typically includes a list of orders and potentially a `NextToken`.
+    A JSON object containing the orders payload from SP-API. Example:
     ```json
     {
         "Orders": [
@@ -97,9 +106,21 @@ The service will typically be available at `http://127.0.0.1:8000/`.
             }
         ],
         "NextToken": "someNextTokenValue"
+        // Note: The actual structure depends on the SP-API response.
+        // The 'NextToken' might be part of the main payload or a separate field
+        // depending on the specific SP-API client library version and call.
     }
     ```
 -   **Error Responses:**
+    -   `400 Bad Request`: If query parameters are invalid (e.g., `created_after` has an incorrect date format).
+        ```json
+        {
+            "created_after": [
+                "Datetime has wrong format. Use one of these formats instead: YYYY-MM-DDThh:mm[:ss[.uuuuuu]][+HH:MM|-HH:MM|Z]."
+            ]
+        }
+        ```
+    -   `429 Too Many Requests`: If rate limits are exceeded.
     -   `503 Service Unavailable`: If SP-API credentials are not configured correctly.
     -   `502 Bad Gateway`: If the service fails to fetch data from the SP-API (e.g., due to throttling or upstream errors).
     -   `500 Internal Server Error`: For other unexpected server-side errors.

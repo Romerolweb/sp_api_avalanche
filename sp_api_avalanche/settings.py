@@ -33,6 +33,8 @@ ALLOWED_HOSTS = []
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
+    'rest_framework', # Added Django REST Framework
+    'drf_spectacular', # Added for OpenAPI/Swagger documentation
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
@@ -126,6 +128,19 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # SP-API Credentials
 # In a production environment, these should be set using environment variables
 # or a secure credentials management system, not hardcoded in settings.
+
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        # 'rest_framework.throttling.UserRateThrottle' # If user authentication is added
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '100/day',  # Example: 100 requests per day for anonymous users
+        # 'user': '1000/day' # Example: 1000 requests per day for authenticated users
+    }
+}
+
 SPAPI_REFRESH_TOKEN = None
 SPAPI_LWA_APP_ID = None  # Client ID
 SPAPI_LWA_CLIENT_SECRET = None # Client Secret
@@ -134,3 +149,73 @@ SPAPI_AWS_ACCESS_KEY = None
 SPAPI_ROLE_ARN = None # e.g., arn:aws:iam::123456789012:role/MySPAPIRole
 SPAPI_ENDPOINT_REGION = 'NA' # Or EU, FE for North America, Europe, Far East
 SPAPI_MARKETPLACE_ID = 'ATVPDKIKX0DER' # Example: US marketplace. Adjust as needed.
+
+# Logging Configuration
+# Ensure the 'logs' directory exists at the BASE_DIR level, or adjust filename path.
+LOG_DIR = BASE_DIR / 'logs'
+LOG_DIR.mkdir(parents=True, exist_ok=True) # Ensure log directory exists
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False, # Keep Django's default loggers active
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {name} - {message}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {name} - {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple',
+            'level': 'INFO', # Default console level
+        },
+        'file_app': { # File handler for spapi app logs
+            'level': 'INFO', # Or 'DEBUG' for more detailed app logs
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': LOG_DIR / 'sp_api_app.log',
+            'maxBytes': 1024 * 1024 * 5,  # 5 MB
+            'backupCount': 5, # Keep 5 backup files
+            'formatter': 'verbose',
+        },
+        'file_django': { # File handler for general Django logs
+            'level': 'INFO',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': LOG_DIR / 'django_general.log',
+            'maxBytes': 1024 * 1024 * 5,  # 5 MB
+            'backupCount': 5,
+            'formatter': 'verbose',
+        },
+    },
+    'loggers': {
+        'django': { # Default Django logger
+            'handlers': ['console', 'file_django'],
+            'level': 'INFO', # Capture INFO and above for Django general
+            'propagate': True, # Allow propagation to root
+        },
+        'django.request': { # Specifically for request handling (INFO for success, WARNING/ERROR for issues)
+            'handlers': ['console', 'file_django'],
+            'level': 'INFO',
+            'propagate': False, # Do not let these go to the 'django' logger as well
+        },
+        'django.server': { # For development server logs
+             'handlers': ['console', 'file_django'],
+             'level': 'INFO',
+             'propagate': False,
+        },
+        'spapi': { # Logger for our 'spapi' application
+            'handlers': ['console', 'file_app'],
+            'level': 'INFO', # App-specific log level (can be DEBUG for dev)
+            'propagate': False, # Do not propagate to 'django' or 'root' if handled here
+        },
+        # Add other app loggers here if needed
+    },
+    'root': { # Catch-all for any other loggers not explicitly defined
+        'handlers': ['console'], # Default to console for unspecified loggers
+        'level': 'WARNING', # Only log WARNING and above for unspecified loggers
+    }
+}

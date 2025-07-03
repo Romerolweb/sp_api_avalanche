@@ -1,5 +1,7 @@
 asgiref==3.5.0
 # backports.zoneinfo==0.2.1 # Not needed for Python 3.9+
+djangorestframework>=3.14.0 # Added Django REST Framework
+drf-spectacular>=0.26.0 # Added for OpenAPI/Swagger documentation
 boto3==1.21.35
 botocore==1.24.35
 cachetools==5.0.0
