@@ -122,3 +122,15 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/4.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# SP-API Credentials
+# In a production environment, these should be set using environment variables
+# or a secure credentials management system, not hardcoded in settings.
+SPAPI_REFRESH_TOKEN = None
+SPAPI_LWA_APP_ID = None  # Client ID
+SPAPI_LWA_CLIENT_SECRET = None # Client Secret
+SPAPI_AWS_SECRET_KEY = None
+SPAPI_AWS_ACCESS_KEY = None
+SPAPI_ROLE_ARN = None # e.g., arn:aws:iam::123456789012:role/MySPAPIRole
+SPAPI_ENDPOINT_REGION = 'NA' # Or EU, FE for North America, Europe, Far East
+SPAPI_MARKETPLACE_ID = 'ATVPDKIKX0DER' # Example: US marketplace. Adjust as needed.

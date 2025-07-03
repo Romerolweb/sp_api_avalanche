@@ -139,5 +139,6 @@ GitHub.sublime-settings
 #
 *credentials.yml
  credentials.yml
+credentials.init.yml
 
  
